@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>VOIDCRAFT — THE LAST WORLD</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@500;600;700;800&family=Rajdhani:wght@400;500;600;700&display=swap');
+:root{--cyan:#69e8e2;--gold:#f4c76b;--panel:rgba(9,15,27,.86);--line:rgba(133,218,226,.24)}
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#050a13;color:#eaf7ff;font-family:Rajdhani,Arial,sans-serif}
+#game{position:fixed;inset:0}canvas{display:block}
+#vignette{position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse at center,transparent 45%,rgba(1,5,13,.48) 100%);z-index:2}
+#topbar{position:fixed;z-index:5;top:16px;left:18px;right:18px;display:flex;justify-content:space-between;align-items:flex-start;pointer-events:none}
+.brand{font:700 17px Orbitron;letter-spacing:3px;text-shadow:0 0 18px #59dcd4}.brand small{display:block;font:600 10px Rajdhani;letter-spacing:4px;color:#9bc9d2;margin-top:5px}
+.pills{display:flex;gap:8px}.pill{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:8px 12px;font-size:13px;letter-spacing:1px;backdrop-filter:blur(12px)}
+#stats{position:fixed;z-index:5;top:76px;left:18px;width:190px;pointer-events:none}
+.stat{margin:8px 0}.stat label{display:flex;justify-content:space-between;font-size:12px;letter-spacing:1.5px;color:#c9dfe6}.bar{height:7px;background:#172535;border-radius:8px;overflow:hidden;margin-top:4px}.fill{height:100%;width:100%;background:linear-gradient(90deg,#45c6bd,#9df4d8);transition:width .2s}.fill.hp{background:linear-gradient(90deg,#d94d67,#ff9b8b)}.fill.hunger{background:linear-gradient(90deg,#d89c43,#f8d47b)}
+#center{position:fixed;z-index:4;left:50%;top:50%;transform:translate(-50%,-50%);pointer-events:none;color:#fff;text-shadow:0 1px 4px #000;font-size:22px}
+#hint{position:fixed;z-index:5;bottom:102px;left:50%;transform:translateX(-50%);background:rgba(4,9,18,.62);padding:7px 13px;border:1px solid var(--line);border-radius:20px;color:#d3e8ee;font-size:13px;white-space:nowrap}
+#hotbar{position:fixed;z-index:6;bottom:17px;left:50%;transform:translateX(-50%);display:flex;gap:6px;padding:7px;background:rgba(5,11,21,.8);border:1px solid var(--line);border-radius:12px;backdrop-filter:blur(14px)}
+.slot{width:58px;height:58px;border:1px solid #31495b;border-radius:7px;background:linear-gradient(145deg,rgba(31,49,68,.9),rgba(12,22,36,.9));display:flex;flex-direction:column;align-items:center;justify-content:center;position:relative;cursor:pointer;color:#e9faff}.slot.active{border:2px solid var(--gold);box-shadow:0 0 17px rgba(244,199,107,.28);transform:translateY(-3px)}.slot .num{position:absolute;top:2px;left:5px;font-size:10px;color:#91aab8}.slot .emoji{font-size:22px}.slot .count{font-size:11px;color:#c9e4e9}
+#menu{position:fixed;z-index:20;inset:0;display:flex;align-items:center;justify-content:center;background:linear-gradient(110deg,rgba(2,7,17,.95),rgba(4,12,25,.72)),radial-gradient(circle at 75% 35%,#153b52,transparent 45%);backdrop-filter:blur(8px)}
+.menu-card{width:min(560px,92vw);padding:35px 34px;border:1px solid rgba(111,225,224,.32);border-radius:18px;background:linear-gradient(145deg,rgba(12,24,41,.95),rgba(5,12,24,.94));box-shadow:0 25px 90px #0008;position:relative;overflow:hidden}
+.menu-card:before{content:"";position:absolute;inset:0 0 auto;height:2px;background:linear-gradient(90deg,transparent,var(--cyan),var(--gold),transparent)}
+.eyebrow{font:600 11px Orbitron;letter-spacing:4px;color:var(--cyan)}h1{font:800 clamp(32px,7vw,58px) Orbitron;line-height:1.04;margin:13px 0 5px;letter-spacing:2px;text-shadow:0 0 28px #55cfc455}h1 span{color:var(--gold)}.subtitle{color:#a8c4d0;letter-spacing:4px;font-size:12px;margin-bottom:24px}
+.menu-copy{font-size:16px;line-height:1.5;color:#c6d9e3;max-width:440px}.menu-actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:24px}
+button,.select{font-family:Orbitron;letter-spacing:1px}.btn{border:1px solid #5ed9d3;background:linear-gradient(120deg,#1b7777,#23556c);color:#f2ffff;padding:14px 12px;border-radius:8px;cursor:pointer;font-size:12px;transition:.2s}.btn:hover{filter:brightness(1.25);transform:translateY(-2px)}.btn.secondary{background:rgba(20,35,53,.7);border-color:#405a70}.btn.gold{border-color:#e7bd68;background:linear-gradient(120deg,#795b27,#9b7433)}
+.options{display:flex;gap:9px;flex-wrap:wrap;margin-top:15px}.options label{font-size:12px;color:#9fbac7;display:block;margin-bottom:5px}.options select{background:#0c1b2b;color:#e7f8fa;border:1px solid #365266;padding:9px;border-radius:7px;width:160px}
+#panel{position:fixed;z-index:15;inset:0;background:rgba(1,5,12,.55);display:none;align-items:center;justify-content:center;backdrop-filter:blur(5px)}
+.panel-card{width:min(520px,92vw);max-height:80vh;overflow:auto;padding:22px;border:1px solid var(--line);border-radius:14px;background:var(--panel)}
+.panel-head{display:flex;justify-content:space-between;align-items:center;font:700 18px Orbitron;margin-bottom:14px}.close{border:0;background:#24374a;color:white;border-radius:6px;padding:6px 10px;cursor:pointer}
+.grid-items{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.item{border:1px solid #324c60;background:#122235;padding:12px;border-radius:8px;text-align:center}.item b{display:block;font-size:13px}.item span{font-size:22px}
+#toast{position:fixed;z-index:30;top:25%;left:50%;transform:translate(-50%,-10px);background:#102c3b;border:1px solid #63d7d0;padding:10px 16px;border-radius:8px;opacity:0;transition:.25s;pointer-events:none}
+#mobile{display:none;position:fixed;z-index:8;bottom:100px;left:14px;right:14px;justify-content:space-between;pointer-events:none}.mobile-group{display:flex;gap:8px;pointer-events:auto}.mob{width:54px;height:54px;border-radius:50%;border:1px solid #8bdad4;background:#0b1c2bd9;color:#fff;font-size:19px;touch-action:none}
+#footer{position:fixed;z-index:5;right:18px;bottom:92px;font-size:11px;color:#aac4ce;text-align:right;pointer-events:none}
+@media(max-width:650px){#topbar{top:9px;left:10px;right:10px}.brand{font-size:13px}.pills{gap:4px}.pill{padding:6px 7px;font-size:10px}#stats{top:57px;left:10px;width:145px}.slot{width:48px;height:53px}.slot .emoji{font-size:18px}#hotbar{gap:3px;bottom:9px;padding:5px}.menu-card{padding:25px 20px}.menu-actions{grid-template-columns:1fr 1fr}#hint{bottom:78px;font-size:11px}#mobile{display:flex}#footer{display:none}}
+</style>
+</head>
+<body>
+<div id="game"></div><div id="vignette"></div>
+<div id="topbar"><div class="brand">VOIDCRAFT <small>THE LAST WORLD</small></div><div class="pills"><div class="pill" id="modePill">SURVIVAL</div><div class="pill" id="timePill">DAY 01 · 08:00</div><div class="pill" id="camPill">FIRST PERSON</div></div></div>
+<div id="stats"><div class="stat"><label><span>VITALITY</span><span id="hpText">100 / 100</span></label><div class="bar"><div class="fill hp" id="hpBar"></div></div></div><div class="stat"><label><span>HUNGER</span><span id="foodText">100 / 100</span></label><div class="bar"><div class="fill hunger" id="foodBar"></div></div></div><div class="stat"><label><span>EXPERIENCE</span><span id="xpText">0 XP</span></label><div class="bar"><div class="fill" id="xpBar"></div></div></div></div>
+<div id="center">+</div><div id="hint">WASD move · Mouse look · Left click mine · Right click place · V camera · E inventory</div>
+<div id="hotbar"></div><div id="footer">VOIDCRAFT PROTOTYPE<br>WORLD SEED: <span id="seedLabel">—</span></div>
+<div id="mobile"><div class="mobile-group"><button class="mob" data-key="KeyW">↑</button><button class="mob" data-key="KeyA">←</button><button class="mob" data-key="KeyS">↓</button><button class="mob" data-key="KeyD">→</button></div><div class="mobile-group"><button class="mob" id="mobMine">⛏</button><button class="mob" id="mobPlace">▣</button></div></div>
+<div id="toast"></div>
+<div id="menu"><div class="menu-card"><div class="eyebrow">A NEW WORLD AWAITS</div><h1>VOID<span>CRAFT</span></h1><div class="subtitle">THE LAST WORLD</div><p class="menu-copy">Beyond the edge of the known world, a forgotten realm is waking. Gather what remains, build what comes next, and survive the dark.</p><div class="options"><div><label>GAME MODE</label><select id="modeSelect"><option value="survival">Survival</option><option value="creative">Creative</option></select></div><div><label>CAMERA</label><select id="cameraSelect"><option value="first">First person</option><option value="third">Third person</option></select></div><div><label>WORLD</label><select id="worldSelect"><option value="new">Create new world</option><option value="saved">Continue saved world</option></select></div></div><div class="menu-actions"><button class="btn" id="playBtn">ENTER WORLD</button><button class="btn secondary" id="howBtn">HOW TO PLAY</button><button class="btn secondary" id="saveBtn">SAVE WORLD</button><button class="btn gold" id="resetBtn">NEW WORLD</button></div></div></div>
+<div id="panel"><div class="panel-card"><div class="panel-head"><span id="panelTitle">INVENTORY</span><button class="close" id="closePanel">CLOSE ✕</button></div><div id="panelContent"></div></div></div>
+<script type="module">
+import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+
+const $=id=>document.getElementById(id);
+const scene=new THREE.Scene();scene.background=new THREE.Color(0x8bc4d4);scene.fog=new THREE.Fog(0x8bc4d4,35,100);
+const camera=new THREE.PerspectiveCamera(75,innerWidth/innerHeight,.1,250);
+const renderer=new THREE.WebGLRenderer({antialias:false,powerPreference:'high-performance'});
+renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,1.6));renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;$('game').appendChild(renderer.domElement);
+const hemi=new THREE.HemisphereLight(0xc6edff,0x4b3827,1.4);scene.add(hemi);
+const sun=new THREE.DirectionalLight(0xffedc5,2.1);sun.position.set(25,45,20);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);scene.add(sun);
+const world=new THREE.Group();scene.add(world);const deco=new THREE.Group();scene.add(deco);const enemyGroup=new THREE.Group();scene.add(enemyGroup);
+const mats={
+ grass:new THREE.MeshLambertMaterial({color:0x6caa58}),dirt:new THREE.MeshLambertMaterial({color:0x80583d}),
+ stone:new THREE.MeshLambertMaterial({color:0x858d99}),wood:new THREE.MeshLambertMaterial({color:0x96613c}),
+ leaves:new THREE.MeshLambertMaterial({color:0x367e50}),sand:new THREE.MeshLambertMaterial({color:0xc9ad70}),
+ coal:new THREE.MeshLambertMaterial({color:0x333941}),iron:new THREE.MeshLambertMaterial({color:0xb17e62}),
+ water:new THREE.MeshLambertMaterial({color:0x318caa,transparent:true,opacity:.68}),
+ crystal:new THREE.MeshLambertMaterial({color:0x67e7e6,emissive:0x1b7779,emissiveIntensity:.8})
+};
+const blockData={Grass:{emoji:'🟩',mat:'grass'},Dirt:{emoji:'🟫',mat:'dirt'},Stone:{emoji:'🪨',mat:'stone'},Wood:{emoji:'🪵',mat:'wood'},Leaves:{emoji:'🌿',mat:'leaves'},Sand:{emoji:'🟨',mat:'sand'},Coal:{emoji:'⚫',mat:'coal'},Iron:{emoji:'🩶',mat:'iron'},Crystal:{emoji:'💎',mat:'crystal'}};
+const geo=new THREE.BoxGeometry(1,1,1);const blocks=new Map(),blockMeshes=[];let seed=Math.floor(Math.random()*999999),mode='survival',cameraMode='first',started=false,selected=0,daySeconds=0,dayCount=1;
+let inventory={Dirt:18,Wood:8,Stone:0,Leaves:0,Sand:0,Coal:0,Iron:0,Crystal:0};let hp=100,hunger=100,xp=0,level=1;
+const keys={},raycaster=new THREE.Raycaster(),center=new THREE.Vector2(0,0);let yaw=0,pitch=0,locked=false;
+const player={pos:new THREE.Vector3(0,4,0),vel:new THREE.Vector3(),onGround:false,speed:6};
+const slotItems=['Dirt','Wood','Stone','Sand','Coal','Iron','Crystal','Leaves','Grass'];
+const hotbar=$('hotbar');
+function key(x,z,y){return `${x},${y},${z}`}
+function addBlock(x,y,z,type,save=true){
+ const k=key(x,z,y);if(blocks.has(k))return false;
+ const data=blockData[type]||blockData.Stone;const mesh=new THREE.Mesh(geo,mats[data.mat]);mesh.position.set(x,y,z);mesh.castShadow=true;mesh.receiveShadow=true;mesh.userData={x,y,z,type};world.add(mesh);blocks.set(k,mesh);blockMeshes.push(mesh);if(save)persistNeeded=true;return true;
+}
+function removeBlock(mesh){
+ if(!mesh?.userData?.type)return;const {x,y,z,type}=mesh.userData;world.remove(mesh);blocks.delete(key(x,z,y));const i=blockMeshes.indexOf(mesh);if(i>=0)blockMeshes.splice(i,1);
+ if(mode==='survival')inventory[type]=(inventory[type]||0)+1;xp+=2;persistNeeded=true;refreshUI();toast(`+1 ${type.toUpperCase()}  ·  +2 XP`);
+}
+function height(x,z){return Math.floor(2+Math.sin((x+seed%43)*.19)*1.6+Math.cos((z-seed%31)*.16)*1.5+Math.sin((x+z)*.09)*1.4)}
+function generateWorld(){
+ for(const m of [...world.children])world.remove(m);blocks.clear();blockMeshes.length=0;
+ for(let x=-25;x<=25;x++)for(let z=-25;z<=25;z++){
+  const h=height(x,z);const biome=Math.sin((x+seed%17)*.07)+Math.cos((z-seed%29)*.08);
+  const top=biome>1.1?'Sand':'Grass';
+  for(let y=-3;y<=h;y++){let t=y===h?top:y>=h-2?'Dirt':'Stone';if(y===h-3&&Math.sin(x*3+z*7+seed)>.93)t='Coal';if(y===h-4&&Math.cos(x*5-z*2+seed)>.96)t='Iron';addBlock(x,y,z,t,false);}
+  if(biome<=1.1&&Math.sin(x*12.7+z*8.1+seed)>.87&&Math.abs(x)+Math.abs(z)>5){
+   for(let y=1;y<=4;y++)addBlock(x,h+y,z,'Wood',false);
+   for(let ox=-2;ox<=2;ox++)for(let oz=-2;oz<=2;oz++)for(let oy=2;oy<=5;oy++)if(Math.abs(ox)+Math.abs(oz)+Math.abs(oy-3)<=4)addBlock(x+ox,h+oy,z+oz,'Leaves',false);
+  }
+ }
+ // Crystal spires as rare landmarks
+ for(let i=0;i<13;i++){const x=Math.floor(Math.sin(i*9.2+seed)*21),z=Math.floor(Math.cos(i*5.7+seed)*21),h=height(x,z);const c=new THREE.Mesh(new THREE.OctahedronGeometry(.65),mats.crystal);c.position.set(x,h+2,z);c.scale.y=2.1;c.userData.crystal=true;deco.add(c);}
+ player.pos.set(0,height(0,0)+2,0);persistNeeded=true;refreshUI();
+}
+let persistNeeded=false;
+function buildHotbar(){hotbar.innerHTML='';slotItems.forEach((name,i)=>{const el=document.createElement('div');el.className='slot';el.innerHTML=`<span class="num">${i+1}</span><span class="emoji">${blockData[name].emoji}</span><span class="count" id="count${i}">0</span>`;el.onclick=()=>selectSlot(i);hotbar.appendChild(el);});refreshUI();}
+function selectSlot(i){selected=i;[...hotbar.children].forEach((e,j)=>e.classList.toggle('active',j===i));}
+function refreshUI(){
+ slotItems.forEach((n,i)=>{const c=$('count'+i);if(c)c.textContent=mode==='creative'?'∞':(inventory[n]||0)});
+ $('hpText').textContent=`${Math.ceil(hp)} / 100`;$('foodText').textContent=`${Math.ceil(hunger)} / 100`;$('xpText').textContent=`${xp} XP · LV ${level}`;
+ $('hpBar').style.width=hp+'%';$('foodBar').style.width=hunger+'%';$('xpBar').style.width=(xp%100)+'%';$('modePill').textContent=mode.toUpperCase();$('camPill').textContent=cameraMode.toUpperCase()+' PERSON';
+}
+function toast(msg){const t=$('toast');t.textContent=msg;t.style.opacity=1;t.style.transform='translate(-50%,0)';clearTimeout(toast.timer);toast.timer=setTimeout(()=>{t.style.opacity=0;t.style.transform='translate(-50%,-10px)'},1500);}
+function persist(){
+ const data={seed,mode,cameraMode,inventory,hp,hunger,xp,level,daySeconds,dayCount,player:{x:player.pos.x,y:player.pos.y,z:player.pos.z},placed:[...blocks.values()].filter(m=>m.userData.playerPlaced).map(m=>m.userData)};
+ try{localStorage.setItem('voidcraft_save_v1',JSON.stringify(data));toast('WORLD SAVED LOCALLY');}catch(e){toast('SAVE FAILED — STORAGE FULL');}
+}
+function loadSave(){
+ try{const d=JSON.parse(localStorage.getItem('voidcraft_save_v1'));if(!d)return false;seed=d.seed||seed;mode=d.mode||mode;cameraMode=d.cameraMode||cameraMode;inventory={...inventory,...d.inventory};hp=d.hp??100;hunger=d.hunger??100;xp=d.xp??0;level=d.level??1;daySeconds=d.daySeconds||0;dayCount=d.dayCount||1;generateWorld();if(d.player)player.pos.set(d.player.x,d.player.y,d.player.z);(d.placed||[]).forEach(b=>{if(addBlock(b.x,b.y,b.z,b.type,false)){const m=blocks.get(key(b.x,b.z,b.y));m.userData.playerPlaced=true;}});refreshUI();return true;}catch(e){return false;}
+}
+function start(){
+ mode=$('modeSelect').value;cameraMode=$('cameraSelect').value;
+ if($('worldSelect').value==='saved'){if(!loadSave())toast('NO SAVED WORLD — CREATING A NEW ONE');else toast('WELCOME BACK, SURVIVOR');}
+ else{seed=Math.floor(Math.random()*999999);inventory={Dirt:18,Wood:8,Stone:0,Leaves:0,Sand:0,Coal:0,Iron:0,Crystal:0};hp=100;hunger=100;xp=0;daySeconds=0;dayCount=1;generateWorld();}
+ started=true;$('menu').style.display='none';refreshUI();buildHotbar();if(innerWidth>700)renderer.domElement.requestPointerLock?.();toast('THE LAST WORLD IS YOURS TO SHAPE');
+}
+$('playBtn').onclick=start;$('saveBtn').onclick=()=>persist();$('resetBtn').onclick=()=>{$('worldSelect').value='new';toast('SELECT ENTER WORLD TO BEGIN ANEW')};
+$('howBtn').onclick=()=>{openPanel('FIELD GUIDE',`<p><b>MOVE</b> — WASD · <b>JUMP</b> — SPACE</p><p><b>LOOK</b> — Mouse · <b>MINE</b> — Left click</p><p><b>PLACE</b> — Right click · <b>CAMERA</b> — V</p><p><b>INVENTORY</b> — E · <b>SAVE</b> — K</p><p>Mine blocks to collect materials. Select a hotbar block and place it into the world. In Survival, hunger slowly falls. Creative mode gives unlimited building blocks and flight.</p>`);};
+function openPanel(title,content){$('panelTitle').textContent=title;$('panelContent').innerHTML=content;$('panel').style.display='flex';if(document.pointerLockElement)document.exitPointerLock();}
+$('closePanel').onclick=()=>{$('panel').style.display='none';if(started&&innerWidth>700)renderer.domElement.requestPointerLock?.();};
+$('panel').addEventListener('click',e=>{if(e.target===$('panel'))$('panel').style.display='none'});
+function inventoryPanel(){let content='<div class="grid-items">';for(const n of Object.keys(blockData))content+=`<div class="item"><span>${blockData[n].emoji}</span><b>${n}</b><small>${mode==='creative'?'Unlimited':inventory[n]||0}</small></div>`;content+='</div><p style="color:#a9c6d1">Crafting recipes are coming in the next development stage.</p>';openPanel('INVENTORY',content);}
+function onKey(e,down){keys[e.code]=down;if(!down)return;if(e.code.startsWith('Digit')){const n=Number(e.code.slice(5));if(n>=1&&n<=9)selectSlot(n-1);}if(e.code==='KeyV'){cameraMode=cameraMode==='first'?'third':'first';refreshUI();}if(e.code==='KeyE')inventoryPanel();if(e.code==='KeyK')persist();}
+addEventListener('keydown',e=>onKey(e,true));addEventListener('keyup',e=>onKey(e,false));
+renderer.domElement.addEventListener('click',()=>{if(started&&innerWidth>700&&!document.pointerLockElement&&$('panel').style.display!=='flex')renderer.domElement.requestPointerLock?.();});
+document.addEventListener('pointerlockchange',()=>locked=document.pointerLockElement===renderer.domElement);
+document.addEventListener('mousemove',e=>{if(locked){yaw-=e.movementX*.0022;pitch-=e.movementY*.0022;pitch=Math.max(-1.45,Math.min(1.45,pitch));}});
+renderer.domElement.addEventListener('contextmenu',e=>e.preventDefault());
+renderer.domElement.addEventListener('mousedown',e=>{if(!started||$('panel').style.display==='flex')return;if(e.button===0)mineTarget();if(e.button===2)placeTarget();});
+function aim(){camera.getWorldDirection(raycaster.ray.direction);raycaster.ray.origin.copy(camera.position);raycaster.far=6;raycaster.intersectObjects(blockMeshes,false);}
+function mineTarget(){aim();const hits=raycaster.intersectObjects(blockMeshes,false);if(hits.length){const m=hits[0].object;if(m.userData.type==='Bedrock')return;removeBlock(m);}}
+function placeTarget(){aim();const hits=raycaster.intersectObjects(blockMeshes,false);if(!hits.length)return;const h=hits[0],normal=h.face.normal.clone().transformDirection(h.object.matrixWorld);const p=h.object.position.clone().add(normal).round();const type=slotItems[selected];if(mode==='survival'&&(inventory[type]||0)<1){toast('NOT ENOUGH '+type.toUpperCase());return;}if(Math.abs(p.x-player.pos.x)>5||Math.abs(p.z-player.pos.z)>5)return;if(addBlock(p.x,p.y,p.z,type)){const m=blocks.get(key(p.x,p.z,p.y));m.userData.playerPlaced=true;if(mode==='survival')inventory[type]--;refreshUI();}}
+function updatePlayer(dt){
+ const forward=new THREE.Vector3(-Math.sin(yaw),0,-Math.cos(yaw)),right=new THREE.Vector3(Math.cos(yaw),0,-Math.sin(yaw));let dir=new THREE.Vector3();
+ if(keys.KeyW||keys.ArrowUp)dir.add(forward);if(keys.KeyS||keys.ArrowDown)dir.sub(forward);if(keys.KeyD||keys.ArrowRight)dir.add(right);if(keys.KeyA||keys.ArrowLeft)dir.sub(right);if(dir.lengthSq())dir.normalize();
+ const creative=mode==='creative';const speed=player.speed*(keys.ShiftLeft?1.6:1);
+ player.pos.x+=dir.x*speed*dt;player.pos.z+=dir.z*speed*dt;
+ if(creative){if(keys.Space)player.pos.y+=speed*dt;if(keys.ControlLeft)player.pos.y-=speed*dt;player.vel.y=0;}
+ else{
+  player.vel.y-=22*dt;player.pos.y+=player.vel.y*dt;
+  const gx=Math.round(player.pos.x),gz=Math.round(player.pos.z),ground=height(gx,gz)+1.55;
+  if(player.pos.y<ground){player.pos.y=ground;player.vel.y=0;player.onGround=true;}else player.onGround=false;
+  if(keys.Space&&player.onGround){player.vel.y=8;player.onGround=false;}
+ }
+ player.pos.x=Math.max(-26,Math.min(26,player.pos.x));player.pos.z=Math.max(-26,Math.min(26,player.pos.z));
+ if(cameraMode==='first'){camera.position.copy(player.pos).add(new THREE.Vector3(0,.55,0));camera.rotation.order='YXZ';camera.rotation.set(pitch,yaw,0);}
+ else{const target=player.pos.clone().add(new THREE.Vector3(0,.6,0));const offset=new THREE.Vector3(Math.sin(yaw)*6,2.5+pitch*2,Math.cos(yaw)*6);camera.position.lerp(target.clone().add(offset),Math.min(1,dt*10));camera.lookAt(target);}
+ if(mode==='survival'){hunger=Math.max(0,hunger-dt*.17);if(hunger<=0)hp=Math.max(0,hp-dt*1.5);else if(hunger>65&&hp<100)hp=Math.min(100,hp+dt*.4);}
+}
+let enemies=[];
+function spawnEnemy(){
+ if(enemies.length>=5||daySeconds%1440<1140)return;
+ const angle=Math.random()*Math.PI*2,dist=14+Math.random()*9,x=Math.round(player.pos.x+Math.cos(angle)*dist),z=Math.round(player.pos.z+Math.sin(angle)*dist),y=height(x,z)+.65;
+ const group=new THREE.Group();const body=new THREE.Mesh(new THREE.BoxGeometry(.9,.7,1.25),new THREE.MeshLambertMaterial({color:0x342943,emissive:0x170e28}));body.position.y=.45;group.add(body);
+ const eyes=new THREE.Mesh(new THREE.BoxGeometry(.35,.12,.1),new THREE.MeshBasicMaterial({color:0xff4d83}));eyes.position.set(0,.65,-.64);group.add(eyes);group.position.set(x,y,z);enemyGroup.add(group);enemies.push({group,hp:3});
+}
+let spawnClock=0,attackClock=0;
+function updateEnemies(dt){
+ spawnClock+=dt;if(spawnClock>9){spawnClock=0;if(daySeconds%1440>1140)spawnEnemy();}
+ for(let i=enemies.length-1;i>=0;i--){const e=enemies[i],p=e.group.position,dx=player.pos.x-p.x,dz=player.pos.z-p.z,d=Math.hypot(dx,dz);if(d>0.8){p.x+=dx/d*dt*1.7;p.z+=dz/d*dt*1.7;p.y=height(Math.round(p.x),Math.round(p.z))+.65;e.group.rotation.y=Math.atan2(dx,dz);}if(d<1.5&&mode==='survival'){attackClock+=dt;if(attackClock>1.2){hp=Math.max(0,hp-7);attackClock=0;refreshUI();}}}
+}
+let last=performance.now(),autosave=0;
+function animate(now){
+ requestAnimationFrame(animate);const dt=Math.min((now-last)/1000,.04);last=now;
+ if(started){updatePlayer(dt);updateEnemies(dt);daySeconds+=dt;autosave+=dt;if(autosave>30){autosave=0;persistQuiet();}
+  const cycle=daySeconds%1440,t=cycle/1440*24;const daylight=Math.max(0,Math.sin((t-6)/12*Math.PI));sun.intensity=.15+daylight*2.1;hemi.intensity=.35+daylight*1.05;scene.background.setHSL(.55,.38,.09+daylight*.42);scene.fog.color.copy(scene.background);sun.position.set(Math.cos(t/24*Math.PI*2)*35,Math.max(5,Math.sin(t/24*Math.PI*2)*48),25);
+  $('timePill').textContent=`DAY ${String(dayCount+Math.floor(daySeconds/1440)).padStart(2,'0')} · ${String(Math.floor(t)).padStart(2,'0')}:${String(Math.floor((t%1)*60)).padStart(2,'0')}`;
+  if(Math.floor(daySeconds/1440)>dayCount){dayCount=Math.floor(daySeconds/1440);toast('A NEW DAY DAWNS');}
+  if(xp>=level*100){level++;toast('LEVEL UP · LEVEL '+level);}
+  refreshBarsOnly();
+ }
+ deco.rotation.y+=dt*.025;renderer.render(scene,camera);
+}
+function refreshBarsOnly(){$('hpText').textContent=`${Math.ceil(hp)} / 100`;$('foodText').textContent=`${Math.ceil(hunger)} / 100`;$('xpText').textContent=`${xp} XP · LV ${level}`;$('hpBar').style.width=hp+'%';$('foodBar').style.width=hunger+'%';$('xpBar').style.width=(xp%100)+'%';}
+function persistQuiet(){try{const placed=[...blocks.values()].filter(m=>m.userData.playerPlaced).map(m=>m.userData);localStorage.setItem('voidcraft_save_v1',JSON.stringify({seed,mode,cameraMode,inventory,hp,hunger,xp,level,daySeconds,dayCount,player:{x:player.pos.x,y:player.pos.y,z:player.pos.z},placed}));}catch(e){}}
+addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);});
+document.querySelectorAll('[data-key]').forEach(b=>{const k=b.dataset.key;b.addEventListener('pointerdown',e=>{e.preventDefault();keys[k]=true});['pointerup','pointerleave','pointercancel'].forEach(ev=>b.addEventListener(ev,()=>keys[k]=false));});
+$('mobMine').onclick=mineTarget;$('mobPlace').onclick=placeTarget;
+buildHotbar();selectSlot(0);generateWorld();$('seedLabel').textContent=seed;
+requestAnimationFrame(animate);
+</script>
+</body>
+</html>
